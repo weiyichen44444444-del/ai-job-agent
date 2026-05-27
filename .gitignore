@@ -1,0 +1,12 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+_deps_pymupdf/
+resume_unzipped/
+qa_resume_pages/
+*.docx
+*.pdf
+*.png

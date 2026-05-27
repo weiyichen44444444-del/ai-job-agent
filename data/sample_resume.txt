@@ -1,0 +1,4 @@
+Name: Alice Zhang
+Target Role: AI Agent Engineer
+Experience Years: 1
+Skills: Python, FastAPI, RAG, Prompt Engineering, SQL

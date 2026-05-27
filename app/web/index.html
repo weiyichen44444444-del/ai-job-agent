@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Agent 岗位匹配助手</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef2f7;
+        --surface: #ffffff;
+        --surface-soft: #f8fafc;
+        --text: #101828;
+        --muted: #667085;
+        --line: #d8e0ec;
+        --primary: #1769e0;
+        --primary-strong: #0f4fb0;
+        --accent: #0f766e;
+        --amber: #b54708;
+        --danger: #b42318;
+        --shadow: 0 18px 42px rgba(15, 23, 42, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(238, 242, 247, 0.96)),
+          var(--bg);
+        color: var(--text);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+
+      .shell {
+        min-height: 100vh;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        border-bottom: 1px solid rgba(216, 224, 236, 0.9);
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(14px);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 14px 24px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 800;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #111827;
+        color: #ffffff;
+        font-size: 15px;
+      }
+
+      .nav-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .pill {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface-soft);
+        padding: 7px 11px;
+      }
+
+      .hero {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 34px 24px 22px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 22px;
+        align-items: stretch;
+      }
+
+      .hero-copy {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        padding: 28px;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      h1 {
+        margin: 0;
+        max-width: 760px;
+        font-size: 42px;
+        line-height: 1.12;
+        letter-spacing: 0;
+      }
+
+      .hero-copy p {
+        max-width: 780px;
+        margin: 16px 0 0;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.75;
+      }
+
+      .agent-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #111827;
+        color: #ffffff;
+        box-shadow: var(--shadow);
+        padding: 22px;
+      }
+
+      .agent-card h2 {
+        margin: 0 0 14px;
+        font-size: 18px;
+      }
+
+      .agent-step {
+        display: grid;
+        grid-template-columns: 30px 1fr;
+        gap: 10px;
+        align-items: start;
+        padding: 10px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .agent-step:first-of-type {
+        border-top: 0;
+      }
+
+      .step-index {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.11);
+        color: #c7d2fe;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .step-title {
+        margin: 0;
+        font-weight: 800;
+      }
+
+      .step-desc {
+        margin: 3px 0 0;
+        color: #cbd5e1;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 24px 54px;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 420px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      }
+
+      .input-panel {
+        position: sticky;
+        top: 84px;
+        overflow: hidden;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--line);
+        padding: 16px 18px;
+      }
+
+      .panel-title {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .panel-subtitle {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .form-stack {
+        display: grid;
+        gap: 16px;
+        padding: 18px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #344054;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 190px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdff;
+        padding: 13px;
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      textarea:focus {
+        outline: 3px solid rgba(23, 105, 224, 0.14);
+        border-color: var(--primary);
+        background: #ffffff;
+      }
+
+      .button-row {
+        display: grid;
+        gap: 10px;
+      }
+
+      button {
+        width: 100%;
+        min-height: 46px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #ffffff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 800;
+      }
+
+      button:hover {
+        background: var(--primary-strong);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.68;
+      }
+
+      .status {
+        min-height: 22px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      .report {
+        display: grid;
+        gap: 18px;
+      }
+
+      .empty-state {
+        padding: 42px;
+        text-align: center;
+      }
+
+      .empty-state h2 {
+        margin: 0 0 10px;
+      }
+
+      .empty-state p {
+        margin: 0 auto;
+        max-width: 560px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .result {
+        display: none;
+      }
+
+      .result.visible {
+        display: grid;
+        gap: 18px;
+      }
+
+      .score-panel {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: 0;
+        overflow: hidden;
+      }
+
+      .score-box {
+        display: grid;
+        place-items: center;
+        border-right: 1px solid var(--line);
+        background: #f8fbff;
+        padding: 24px;
+        text-align: center;
+      }
+
+      .score {
+        font-size: 54px;
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .score-label {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .level-badge {
+        margin-top: 12px;
+        border-radius: 999px;
+        background: #e0f2fe;
+        color: #075985;
+        padding: 7px 12px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .summary-box {
+        padding: 22px;
+      }
+
+      .summary-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .role-title {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      .source-badge {
+        border-radius: 999px;
+        background: #ecfdf3;
+        color: #067647;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .source-badge.fallback {
+        background: #fff7ed;
+        color: var(--amber);
+      }
+
+      .summary-text {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.75;
+      }
+
+      .profile-panel {
+        padding: 20px;
+      }
+
+      .profile-panel h3,
+      .section h3 {
+        margin: 0 0 12px;
+        font-size: 16px;
+      }
+
+      .profile-panel p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.75;
+      }
+
+      .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .section {
+        padding: 18px;
+      }
+
+      .sections-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .recommend-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .role-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface-soft);
+        padding: 14px;
+      }
+
+      .role-card h4 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      .role-card p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .role-card strong {
+        display: block;
+        margin: 10px 0 6px;
+        color: #344054;
+        font-size: 13px;
+      }
+
+      .tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tag {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface-soft);
+        color: #263244;
+        padding: 7px 11px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      li {
+        margin: 8px 0;
+        color: #344054;
+        line-height: 1.62;
+      }
+
+      @media (max-width: 1060px) {
+        .hero-grid,
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .input-panel {
+          position: static;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .topbar-inner,
+        .hero,
+        main {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .nav-meta {
+          display: none;
+        }
+
+        h1 {
+          font-size: 32px;
+        }
+
+        .hero-copy {
+          padding: 22px;
+        }
+
+        .score-panel,
+        .skills-grid,
+        .recommend-grid,
+        .sections-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .score-box {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="brand-mark">AI</div>
+            <span>岗位匹配助手</span>
+          </div>
+          <div class="nav-meta">
+            <span class="pill">DeepSeek Agent</span>
+            <span class="pill">FastAPI</span>
+            <span class="pill">结构化报告</span>
+          </div>
+        </div>
+      </nav>
+
+      <section class="hero">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">AI Agent Job Match Assistant</p>
+            <h1>把简历和岗位 JD 转换成可执行的求职分析报告</h1>
+            <p>
+              系统会调用 DeepSeek Agent 进行语义分析，并在模型失败时自动切换到规则匹配兜底，
+              输出匹配分数、能力差距、简历改写建议和面试准备重点。
+            </p>
+          </div>
+
+          <aside class="agent-card">
+            <h2>Agent 工作流</h2>
+            <div class="agent-step">
+              <div class="step-index">01</div>
+              <div>
+                <p class="step-title">简历理解</p>
+                <p class="step-desc">识别候选人技能、项目背景和经验年限。</p>
+              </div>
+            </div>
+            <div class="agent-step">
+              <div class="step-index">02</div>
+              <div>
+                <p class="step-title">JD 解析</p>
+                <p class="step-desc">提取目标岗位、必备技能和优先条件。</p>
+              </div>
+            </div>
+            <div class="agent-step">
+              <div class="step-index">03</div>
+              <div>
+                <p class="step-title">匹配评估</p>
+                <p class="step-desc">生成分数、差距解释和求职行动计划。</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <main>
+        <div class="workspace">
+          <section class="panel input-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">输入材料</h2>
+                <p class="panel-subtitle">粘贴你的简历和目标岗位 JD</p>
+              </div>
+            </div>
+            <div class="form-stack">
+              <div>
+                <label for="resumeText">简历内容</label>
+                <textarea id="resumeText">我是一名后端开发者，有 2 年 Python 和 FastAPI 接口开发经验，熟悉 SQL、PostgreSQL 和 Docker。我做过一个简历与岗位 JD 匹配的小项目，能够根据技能和经验输出匹配分数和优化建议。</textarea>
+              </div>
+
+              <div>
+                <label for="jobText">岗位 JD</label>
+                <textarea id="jobText">我们正在招聘 AI Agent 工程师，要求熟悉 Python、FastAPI、LangChain、OpenAI 兼容大模型 API、Docker、SQL，并具备 3 年以上后端或 AI 应用开发经验。有 Prompt Engineering、Agent 工作流设计和生产级 API 设计经验者优先。</textarea>
+              </div>
+
+              <div class="button-row">
+                <button id="analyzeButton" type="button">开始分析</button>
+                <div id="status" class="status"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="report">
+            <div id="emptyState" class="panel empty-state">
+              <h2>等待分析</h2>
+              <p>点击“开始分析”后，这里会展示由 AI Agent 生成的岗位匹配报告。</p>
+            </div>
+
+            <div id="result" class="result">
+              <section class="panel score-panel">
+                <div class="score-box">
+                  <div id="score" class="score">--</div>
+                  <div class="score-label">匹配分数</div>
+                  <div id="matchLevel" class="level-badge">等待分析</div>
+                </div>
+                <div class="summary-box">
+                  <div class="summary-top">
+                    <h2 id="targetRole" class="role-title">分析结果</h2>
+                    <span id="sourceBadge" class="source-badge">DeepSeek Agent</span>
+                  </div>
+                  <p id="summary" class="summary-text"></p>
+                </div>
+              </section>
+
+              <section class="panel profile-panel">
+                <h3>候选人画像</h3>
+                <p id="candidateProfile"></p>
+              </section>
+
+              <section class="skills-grid">
+                <div class="panel section">
+                  <h3>匹配技能</h3>
+                  <div id="matchedSkills" class="tag-list"></div>
+                </div>
+                <div class="panel section">
+                  <h3>缺失技能</h3>
+                  <div id="missingSkills" class="tag-list"></div>
+                </div>
+              </section>
+
+              <section class="panel section">
+                <h3>推荐岗位方向</h3>
+                <div id="recommendedRoles" class="recommend-grid"></div>
+              </section>
+
+              <section class="sections-grid">
+                <div class="panel section">
+                  <h3>优势</h3>
+                  <ul id="strengths"></ul>
+                </div>
+                <div class="panel section">
+                  <h3>差距</h3>
+                  <ul id="gaps"></ul>
+                </div>
+                <div class="panel section">
+                  <h3>简历优化建议</h3>
+                  <ul id="resumeTips"></ul>
+                </div>
+                <div class="panel section">
+                  <h3>面试准备重点</h3>
+                  <ul id="interviewFocus"></ul>
+                </div>
+                <div class="panel section">
+                  <h3>行动计划</h3>
+                  <ul id="actionPlan"></ul>
+                </div>
+                <div class="panel section">
+                  <h3>转型路径</h3>
+                  <ul id="careerTransitionPlan"></ul>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

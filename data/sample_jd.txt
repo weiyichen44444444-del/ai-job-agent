@@ -1,0 +1,4 @@
+Title: Junior AI Agent Engineer
+Required Skills: Python, FastAPI, API Design
+Preferred Skills: RAG, LangChain, Vector Database
+Minimum Experience Years: 1
